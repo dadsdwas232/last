@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>K V N | الحماية الاحترافية للاكسكيوتر</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at 20% 30%, #0a0a0f, #030305);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(20, 20, 35, 0.65);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(114, 137, 218, 0.3);
+            border-radius: 28px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.5);
+        }
+
+        .login-card {
+            max-width: 430px;
+            width: 100%;
+            padding: 35px 30px;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .dashboard-grid {
+            display: none;
+            max-width: 1500px;
+            width: 100%;
+            gap: 24px;
+            grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+        }
+
+        .card {
+            background: #0f0f17e6;
+            border-radius: 32px;
+            padding: 24px;
+            border: 1px solid #2a2a3a;
+            backdrop-filter: blur(6px);
+            transition: all 0.2s;
+        }
+
+        .card-header {
+            font-size: 1.6rem;
+            font-weight: bold;
+            border-right: 5px solid #7289da;
+            padding-right: 18px;
+            margin-bottom: 22px;
+            color: #f0f3ff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 16px;
+            background: #111118;
+            border: 1px solid #2c2f3f;
+            border-radius: 20px;
+            color: white;
+            font-size: 14px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: #7289da;
+            box-shadow: 0 0 8px rgba(114,137,218,0.4);
+        }
+
+        button {
+            background: #7289da;
+            border: none;
+            padding: 12px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+            font-size: 15px;
+        }
+
+        button.btn-outline {
+            background: transparent;
+            border: 1px solid #7289da;
+        }
+
+        button.danger { background: #e74c3c; }
+        button.warning { background: #f39c12; }
+        button.success { background: #2ecc71; }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .badge-premium { background: #9b59b6; color:white;}
+        .badge-free { background: #2980b9; }
+        .badge-active { background: #2ecc71; }
+        .badge-disabled { background: #e74c3c; }
+
+        .script-item {
+            background: #0b0b12;
+            border-radius: 24px;
+            padding: 18px;
+            margin-bottom: 16px;
+            border-left: 4px solid #7289da;
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top:0; left:0;
+            width:100%; height:100%;
+            background: rgba(0,0,0,0.85);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .modal-content {
+            background: #0f0f1a;
+            max-width: 700px;
+            width: 90%;
+            border-radius: 32px;
+            padding: 28px;
+            border: 1px solid #7289da;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        th, td {
+            padding: 10px 6px;
+            border-bottom: 1px solid #2a2a3a;
+            text-align: right;
+        }
+        th { color: #7289da; }
+
+        @media (max-width: 780px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+        .copy-btn { background: #2c3e66; margin-top: 6px; padding: 8px; font-size: 13px;}
+        pre { white-space: pre-wrap; word-break: break-all; background: #00000055; padding: 12px; border-radius: 18px;}
+        .footer { text-align: center; margin-top: 20px; color: #6c7a9e; font-size: 13px; grid-column: 1/-1;}
+    </style>
+</head>
+<body>
+
+<div id="loginContainer" class="login-card glass">
+    <h2 style="color:#7289da; margin-bottom: 12px;">K V N • قيادة الحماية</h2>
+    <p style="margin-bottom: 28px; color:#bbb;">نظام احترافي لتشغيل السكربتات وحمايتها</p>
+    <input type="text" id="adminUser" placeholder="اسم المستخدم" autocomplete="off" style="margin-bottom: 16px;">
+    <input type="password" id="adminPass" placeholder="كلمة المرور" style="margin-bottom: 20px;">
+    <button onclick="attemptLogin()">دخول التحكم ⚡</button>
+    <div id="loginErr" style="color:#f55; margin-top: 16px; display: none;">بيانات الدخول غير صحيحة</div>
+</div>
+
+<div id="dashboard" class="dashboard-grid">
+    <div class="card" style="grid-column: 1/-1; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+        <h2 style="color:#fff;">⌨️ لوحة K V N  —  حماية متقدمة</h2>
+        <button class="btn-outline" style="width: auto; padding: 8px 22px;" onclick="logout()">تسجيل الخروج</button>
+    </div>
+
+    <!-- رفع سكربت جديد -->
+    <div class="card">
+        <div class="card-header">📂 إضافة سكربت جديد <span style="font-size:14px;">(Lua)</span></div>
+        <input type="hidden" id="editScriptId" value="-1">
+        <div style="margin-bottom: 16px;">
+            <label style="color:#aaa;">🔖 اسم الملف (بدون مسافات)</label>
+            <input type="text" id="scriptFileName" placeholder="مثال: OP_Gui.lua  او 宙斯.lua">
+        </div>
+        <div style="margin-bottom: 16px;">
+            <label style="color:#aaa;">⚙️ نوع الحماية</label>
+            <select id="scriptProtectType">
+                <option value="free">مجاني - يعمل للجميع مباشرة</option>
+                <option value="premium" selected>💎 مدفوع - بنظام المفاتيح والربط</option>
+            </select>
+        </div>
+        <div style="margin-bottom: 16px;">
+            <label style="color:#aaa;">🟢 حالة التشغيل</label>
+            <select id="scriptActiveStatus">
+                <option value="active">مفعل (يعمل فوراً)</option>
+                <option value="disabled">معطل / موقف</option>
+            </select>
+        </div>
+        <div style="margin-bottom: 16px;">
+            <label style="color:#aaa;">⏳ مدة صلاحية السكربت (للمدفوع فقط)</label>
+            <select id="expireDurationSelect">
+                <option value="1">ساعة واحدة</option>
+                <option value="2">ساعتين</option>
+                <option value="24">يوم كامل</option>
+                <option value="168">اسبوع (7 أيام)</option>
+                <option value="720">شهر (30 يوم)</option>
+                <option value="999999">🌙 مدى الحياة (دائم)</option>
+            </select>
+        </div>
+        <div style="margin-bottom: 16px;">
+            <label style="color:#aaa;">📝 كود Lua الكامل (السورس)</label>
+            <textarea id="scriptLuaSource" rows="9" placeholder="-- كود سكربت روبلوكس هنا ...." style="font-family: monospace;"></textarea>
+        </div>
+        <button id="saveScriptBtn" onclick="storeScript()">💾 حفظ السكربت + توليد الرابط</button>
+    </div>
+
+    <!-- إدارة المفاتيح واليوزرات -->
+    <div class="card">
+        <div class="card-header">🔑 توليد مفتاح تشغيل <span style="font-size:13px;">(للسكربتات المدفوعة)</span></div>
+        <div style="margin-bottom: 15px;">
+            <label>🎮 اختر السكربت</label>
+            <select id="keyScriptSelector"></select>
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label>🕒 مدة المفتاح</label>
+            <select id="keyDurationHours">
+                <option value="1">ساعة تجريبية</option>
+                <option value="2">ساعتين</option>
+                <option value="24">يوم كامل</option>
+                <option value="168">أسبوع</option>
+                <option value="720">شهر</option>
+                <option value="999999">مدى الحياة 🔥</option>
+            </select>
+        </div>
+        <button onclick="generateNewKey()">🎲 إنشاء مفتاح فريد</button>
+        
+        <div class="card-header" style="margin-top: 35px;">🗝️ قائمة المفاتيح & المرتبطين</div>
+        <div style="max-height: 280px; overflow-y: auto;">
+            <table style="width: 100%;">
+                <thead><tr><th>المفتاح</th><th>للسكربت</th><th>يبقى</th><th>المستخدم</th><th>HWID</th><th></th></tr></thead>
+                <tbody id="keysListTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- السكربتات المرفوعة وعناصر التحكم -->
+    <div class="card">
+        <div class="card-header">📜 السكربتات المحمية (K V N)</div>
+        <div id="scriptsListArea"></div>
+    </div>
+
+    <!-- عرض الرابط وطريقة التشغيل -->
+    <div class="card" style="grid-column: 1/-1;">
+        <div class="card-header">🔗 روابط التشغيل المباشرة (للإكسيكيوتر)</div>
+        <p style="color:#bbb; margin-bottom: 6px;">* أي محاولة فتح الرابط من متصفح عادي تظهر رسالة "تبي السكربت ؟ احلم" فقط executors تقدر تشغله</p>
+        <div id="executorLinkPreview" style="background:#010105; padding: 14px; border-radius: 24px; font-family: monospace; font-size:13px; word-break: break-all;">
+            <span style="color:#7289da;">// اختر سكربت وانسخ loadstring</span>
+        </div>
+        <div class="flex-between" style="margin-top: 12px;">
+            <button id="copyExecutorBtn" onclick="copyCurrentLoadstring()" class="copy-btn" style="width: auto;">📋 نسخ كود التشغيل</button>
+        </div>
+    </div>
+    <div class="footer">© 2026 K V N  -  حماية متطورة مع نظام HWID والمفاتيح الذكية</div>
+</div>
+
+<!-- Modal عرض loadstring -->
+<div id="loadstringModal" class="modal">
+    <div class="modal-content">
+        <h3 style="color:#7289da;">🚀 كود التشغيل (ضع في الـ Executor)</h3>
+        <pre id="modalLoadstringCode" style="direction: ltr; text-align: left;"></pre>
+        <div class="flex-between" style="margin-top: 20px;">
+            <button onclick="copyModalCode()" class="success" style="width: auto;">نسخ الكود</button>
+            <button onclick="closeModal()" style="background:#333;">إغلاق</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==========  ثوابت الدخول ==========
+    const ADMIN_CRED = { username: "3zf", password: "Aa112212aa" };
+    
+    // ========== قاعدة البيانات المخزنة ==========
+    let scriptsDB = JSON.parse(localStorage.getItem('KVN_ScriptsDB')) || [];
+    let keysDB = JSON.parse(localStorage.getItem('KVN_KeysDB')) || [];
+
+    // ---- Helper unique ID ----
+    function uuidv4() { return 'xxxxxx-4xxx-yxxx'.replace(/[xy]/g, c => { let r = Math.random()*16|0, v = c === 'x' ? r : (r&0x3|0x8); return v.toString(16); }); }
+
+    // عرض لوحة التحكم
+    function attemptLogin() {
+        let u = document.getElementById('adminUser').value;
+        let p = document.getElementById('adminPass').value;
+        if(u === ADMIN_CRED.username && p === ADMIN_CRED.password) {
+            sessionStorage.setItem('kvn_logged', 'true');
+            document.getElementById('loginContainer').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'grid';
+            renderAllPanels();
+        } else {
+            let errDiv = document.getElementById('loginErr');
+            errDiv.style.display = 'block';
+            setTimeout(()=> errDiv.style.display='none', 1800);
+        }
+    }
+    function logout() {
+        sessionStorage.removeItem('kvn_logged');
+        location.reload();
+    }
+    if(sessionStorage.getItem('kvn_logged') === 'true') {
+        document.getElementById('loginContainer').style.display = 'none';
+        document.getElementById('dashboard').style.display = 'grid';
+        renderAllPanels();
+    }
+
+    function renderAllPanels() { renderScriptsList(); renderKeysTable(); updateKeyScriptDropdown(); }
+
+    // حفظ سكربت جديد
+    function storeScript() {
+        let fileName = document.getElementById('scriptFileName').value.trim();
+        let luaSource = document.getElementById('scriptLuaSource').value;
+        let protectType = document.getElementById('scriptProtectType').value;
+        let statusActive = document.getElementById('scriptActiveStatus').value;
+        let durationVal = parseInt(document.getElementById('expireDurationSelect').value);
+        let editId = document.getElementById('editScriptId').value;
+
+        if(!fileName || !luaSource) { alert("اسم الملف والكود مطلوبين!"); return; }
+        if(!fileName.endsWith('.lua')) fileName += '.lua';
+        
+        if(editId !== "-1") {
+            let idx = scriptsDB.findIndex(s => s.id === editId);
+            if(idx !== -1) {
+                scriptsDB[idx] = { ...scriptsDB[idx], name: fileName, code: luaSource, type: protectType, status: statusActive, defaultDuration: durationVal };
+                localStorage.setItem('KVN_ScriptsDB', JSON.stringify(scriptsDB));
+                alert("تم تحديث السكربت!");
+            }
+        } else {
+            let newScript = {
+                id: uuidv4(),
+                name: fileName,
+                code: luaSource,
+                type: protectType,
+                status: statusActive,
+                defaultDuration: durationVal,
+                createdAt: Date.now()
+            };
+            scriptsDB.push(newScript);
+            localStorage.setItem('KVN_ScriptsDB', JSON.stringify(scriptsDB));
+            alert(`✅ تم رفع السكربت بنجاح\n${fileName}\nالرابط الخاص به سيكون https://${window.location.host}${window.location.pathname.replace(/\/[^/]*$/, '/')}script-raw/${newScript.id}`);
+        }
+        document.getElementById('editScriptId').value = "-1";
+        document.getElementById('scriptFileName').value = "";
+        document.getElementById('scriptLuaSource').value = "";
+        document.getElementById('saveScriptBtn').innerText = "💾 حفظ السكربت + توليد الرابط";
+        renderScriptsList();
+        updateKeyScriptDropdown();
+    }
+
+    function renderScriptsList() {
+        const container = document.getElementById('scriptsListArea');
+        if(!scriptsDB.length) { container.innerHTML = "<div style='padding:20px;text-align:center;'>❌ لا توجد سكربتات مرفوعة بعد</div>"; return; }
+        container.innerHTML = "";
+        scriptsDB.forEach(script => {
+            let badgeType = script.type === 'free' ? '<span class="badge badge-free">مجاني</span>' : '<span class="badge badge-premium">💎 مدفوع (مفاتيح)</span>';
+            let statusBadge = script.status === 'active' ? '<span class="badge badge-active">مفعل</span>' : '<span class="badge badge-disabled">معطل</span>';
+            let previewUrl = `${window.location.origin}${window.location.pathname.replace(/\/[^/]*$/, '/')}script-raw/${script.id}`;
+            container.innerHTML += `
+                <div class="script-item">
+                    <div class="flex-between"><div><strong>📄 ${script.name}</strong> ${badgeType} ${statusBadge}</div>
+                    <div><button class="btn-outline" style="width:auto; padding:5px 12px; background:#2c3e66;" onclick="generateLoadstringModal('${script.id}')">🔗 تشغيل</button>
+                    <button onclick="editScriptItem('${script.id}')" style="width:auto; background:#4a5a8a; padding:5px 10px;">✏️ تعديل</button>
+                    <button onclick="deleteScriptItem('${script.id}')" style="width:auto; background:#c44536; padding:5px 10px;">🗑️ حذف</button></div>
+                    </div>
+                    <div style="font-size:12px; margin-top: 8px; direction: ltr; text-align:left; background:#00000033; border-radius:16px; padding:8px;">raw link: ${previewUrl}</div>
+                </div>
+            `;
+        });
+    }
+
+    function editScriptItem(id) {
+        let script = scriptsDB.find(s=> s.id === id);
+        if(script){
+            document.getElementById('scriptFileName').value = script.name;
+            document.getElementById('scriptLuaSource').value = script.code;
+            document.getElementById('scriptProtectType').value = script.type;
+            document.getElementById('scriptActiveStatus').value = script.status;
+            document.getElementById('expireDurationSelect').value = script.defaultDuration || 24;
+            document.getElementById('editScriptId').value = script.id;
+            document.getElementById('saveScriptBtn').innerText = "✏️ تحديث السكربت";
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+    function deleteScriptItem(id) {
+        if(confirm("حذف السكربت سيؤدي إلى تعطيل روابطه والمفاتيح المرتبطة!! متأكد؟")){
+            scriptsDB = scriptsDB.filter(s => s.id !== id);
+            keysDB = keysDB.filter(k => k.scriptId !== id);
+            localStorage.setItem('KVN_ScriptsDB', JSON.stringify(scriptsDB));
+            localStorage.setItem('KVN_KeysDB', JSON.stringify(keysDB));
+            renderAllPanels();
+        }
+    }
+
+    function generateNewKey() {
+        let scriptId = document.getElementById('keyScriptSelector').value;
+        if(!scriptId){ alert("يجب اختيار سكربت مدفوع أولاً."); return; }
+        let script = scriptsDB.find(s=> s.id === scriptId);
+        if(!script || script.type !== 'premium'){ alert("هذا السكربت ليس بنظام المدفوع (بمفتاح)"); return; }
+        let hours = parseInt(document.getElementById('keyDurationHours').value);
+        let keyRaw = "KVN-" + Math.random().toString(36).substring(2,10).toUpperCase() + "-" + Math.floor(Math.random()*1000);
+        let expireDate = (hours === 999999) ? "مدى الحياة" : new Date(Date.now() + hours*3600000).toISOString();
+        keysDB.push({
+            key: keyRaw,
+            scriptId: scriptId,
+            expireISO: expireDate,
+            status: "غير مستخدم",
+            boundUser: "",
+            boundHWID: "",
+            createdAt: Date.now()
+        });
+        localStorage.setItem('KVN_KeysDB', JSON.stringify(keysDB));
+        renderKeysTable();
+        alert(`🔑 تم إنشاء المفتاح: ${keyRaw}`);
+    }
+
+    function renderKeysTable() {
+        let tbody = document.getElementById('keysListTable');
+        if(!keysDB.length){ tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">لا توجد مفاتيح</td></tr>'; return; }
+        tbody.innerHTML = "";
+        keysDB.forEach((k, idx) => {
+            let scriptName = scriptsDB.find(s=> s.id === k.scriptId)?.name || "غير معروف";
+            let expireDisplay = (k.expireISO === "مدى الحياة") ? "♾️ مدى الحياة" : new Date(k.expireISO).toLocaleString();
+            let remaining = "";
+            if(k.expireISO !== "مدى الحياة" && k.status !== "غير مستخدم"){
+                let diff = new Date(k.expireISO) - new Date();
+                if(diff > 0) remaining = Math.floor(diff/3600000)+" ساعة";
+                else remaining = "منتهي";
+            } else if(k.expireISO !== "مدى الحياة") remaining = "صالحة";
+            tbody.innerHTML += `
+                <tr>
+                    <td style="font-family:monospace;">${k.key}</td>
+                    <td>${scriptName}</td>
+                    <td>${expireDisplay}<br><span style="font-size:10px;">${remaining}</span></td>
+                    <td>${k.boundUser || "—"}</td>
+                    <td style="max-width:100px; overflow:hidden;">${k.boundHWID || "—"}</td>
+                    <td><button onclick="revokeKey(${idx})" style="background:#a5281c; padding:4px 8px;">إلغاء</button></td>
+                </tr>
+            `;
+        });
+    }
+
+    function revokeKey(index){
+        if(confirm("إلغاء المفتاح سيمنع المستخدم من الدخول فوراً")){
+            keysDB.splice(index,1);
+            localStorage.setItem('KVN_KeysDB', JSON.stringify(keysDB));
+            renderKeysTable();
+        }
+    }
+
+    function updateKeyScriptDropdown(){
+        let select = document.getElementById('keyScriptSelector');
+        select.innerHTML = '<option value="">-- اختر السكربت --</option>';
+        scriptsDB.filter(s => s.type === 'premium').forEach(s => {
+            select.innerHTML += `<option value="${s.id}">${s.name}</option>`;
+        });
+    }
+
+    // توليد رابط الـ loadstring وعرضه
+    let currentModalLoadstring = "";
+    function generateLoadstringModal(scriptId){
+        let script = scriptsDB.find(s => s.id === scriptId);
+        if(!script) return;
+        let baseUrl = window.location.href.split('?')[0].replace(/\/[^/]*$/, '/');
+        let rawPath = `${baseUrl}script-raw/${scriptId}`;
+        let codeStr = "";
+        if(script.type === "free"){
+            codeStr = `loadstring(game:HttpGet("${rawPath}"))()`;
+        } else {
+            codeStr = `-- ادخل المفتاح الذي أعطاك إياه المطور\n_G.KEY = "مفتاحك_هنا"\nloadstring(game:HttpGet("${rawPath}/" .. _G.KEY .. "/" .. game:GetService("Players").LocalPlayer.Name .. "/" .. syn and syn.crypt or (game:GetService("RbxAnalyticsService"):GetClientId())) )()`;
+        }
+        currentModalLoadstring = codeStr;
+        document.getElementById('modalLoadstringCode').innerText = codeStr;
+        document.getElementById('loadstringModal').style.display = 'flex';
+    }
+    function copyModalCode(){
+        navigator.clipboard.writeText(currentModalLoadstring);
+        alert("تم نسخ كود التشغيل 🔥");
+    }
+    function closeModal(){ document.getElementById('loadstringModal').style.display = 'none'; }
+    function copyCurrentLoadstring(){
+        if(currentModalLoadstring) { navigator.clipboard.writeText(currentModalLoadstring); alert("نسخ!");}
+        else alert("اختر سكربت أولاً من خلال الضغط على تشغيل");
+    }
+
+    // ==========  معالجة طلبات الـ executor / raw  ==========
+    function handleRawRequest(){
+        let path = window.location.pathname;
+        let match = path.match(/\/script-raw\/([^\/]+)(?:\/([^\/]*)\/([^\/]*)\/([^\/]*))?/);
+        if(!match) return false;
+        let scriptId = match[1];
+        let providedKey = match[2] || "";
+        let providedUser = decodeURIComponent(match[3] || "");
+        let providedHwid = decodeURIComponent(match[4] || "");
+        
+        let script = scriptsDB.find(s => s.id === scriptId);
+        const headerProtect = `-- ╔═══════════════════════════════════════════════╗\n-- ║  تم حماية السكربت من Real                      ║\n-- ║ تبي السورس ؟ احلم ║\n-- ║  Protected by LUX  •  discord.gg/6USdkf9VfX    ║\n-- ╚═══════════════════════════════════════════════╝\n\n`;
+        
+        if(!script || script.status !== "active"){
+            document.open(); document.write(headerProtect + `game:GetService("Players").LocalPlayer:Kick("⛔ السكربت معطل أو غير موجود.")`); document.close();
+            return true;
+        }
+        // منع المتصفحات: user agent check
+        let ua = navigator.userAgent.toLowerCase();
+        let isExecutor = (ua.includes('roblox') || ua.includes('inject') || ua.includes('xeno') || ua.includes('synapse') || ua.includes('krnl') || ua.includes('scriptware') || ua.includes('electron') || !ua.includes('chrome') && !ua.includes('safari') && !ua.includes('firefox'));
+        if(!isExecutor){
+            document.open(); document.write("<body style='background:#000;color:red;font-size:30px;text-align:center;padding-top:20vh;'>تبي السكربت ؟ <br> احلم</body>"); document.close();
+            return true;
+        }
+        if(script.type === "free"){
+            document.open(); document.write(headerProtect + script.code); document.close();
+            return true;
+        }
+        // نظام المدفوع
+        if(!providedKey || providedKey === "" || providedKey === "مفتاحك_هنا"){
+            document.open(); document.write(headerProtect + `game:GetService("Players").LocalPlayer:Kick("❌ لم تضع المفتاح في _G.KEY")`); document.close();
+            return true;
+        }
+        let keyRecord = keysDB.find(k => k.key === providedKey && k.scriptId === scriptId);
+        if(!keyRecord){
+            document.open(); document.write(headerProtect + `game:GetService("Players").LocalPlayer:Kick("المفتاح غير صالح لهذا السكربت")`); document.close();
+            return true;
+        }
+        if(keyRecord.expireISO !== "مدى الحياة" && new Date(keyRecord.expireISO) < new Date()){
+            document.open(); document.write(headerProtect + `game:GetService("Players").LocalPlayer:Kick("انتهت صلاحية المفتاح!")`); document.close();
+            return true;
+        }
+        if(keyRecord.status === "مستعمل"){
+            if(keyRecord.boundHWID !== providedHwid || keyRecord.boundUser !== providedUser){
+                document.open(); document.write(headerProtect + `game:GetService("Players").LocalPlayer:Kick("هذا المفتاح محمي على جهاز/حساب آخر!")`); document.close();
+                return true;
+            }
+        } else {
+            keyRecord.status = "مستعمل";
+            keyRecord.boundHWID = providedHwid || "unknown_hwid";
+            keyRecord.boundUser = providedUser || "unknown_user";
+            localStorage.setItem('KVN_KeysDB', JSON.stringify(keysDB));
+        }
+        document.open(); document.write(headerProtect + script.code); document.close();
+        return true;
+    }
+
+    // run handler
+    window.addEventListener('load', function(){
+        if(window.location.pathname.includes('/script-raw/')) {
+            handleRawRequest();
+        }
+        if(sessionStorage.getItem('kvn_logged') === 'true') {
+            document.getElementById('loginContainer').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'grid';
+            renderAllPanels();
+        }
+    });
+</script>
+</body>
+</html>
